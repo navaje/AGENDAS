@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Agenda 2027 - Carta 2-up</title>
+<style>body{font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#f4f6f8}button{font-size:1.2rem;padding:14px 28px;border:0;border-radius:10px;background:#2563eb;color:#fff;cursor:pointer}button:hover{background:#1d4ed8}button:disabled{background:#93a3b8}p{color:#555;max-width:640px;text-align:center;padding:0 16px}</style>
+</head><body>
+<h1>Agenda 2027 &mdash; Carta, 2 p&aacute;ginas por hoja</h1>
+<p>49 hojas carta horizontal, listas para imprimir a doble cara y cortar por la mitad.</p>
+<button id="b" onclick="dl()">Descargar PDF (1.4 MB)</button>
+<p id="s">El bot&oacute;n une las 10 partes del repositorio y genera el PDF en tu equipo.</p>
+<script>
+const BASE='https://raw.githubusercontent.com/navaje/AGENDAS/main/2027/pdf_parts/';
+const PARTS=['p00','p01','p02','p03','p04','p05','p06','p07','p08','p09'];
+async function dl(){
+  const btn=document.getElementById('b');btn.disabled=true;
+  const st=document.getElementById('s');
+  try{
+    let b64='';
+    for(let i=0;i<PARTS.length;i++){
+      st.textContent='Descargando parte '+(i+1)+' de '+PARTS.length+'...';
+      const r=await fetch(BASE+PARTS[i]+'.b64');
+      b64+=await r.text();
+    }
+    const bin=atob(b64.replace(/\s+/g,''));
+    const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    const blob=new Blob([bytes],{type:'application/pdf'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='agenda_2027_carta_2up.pdf';
+    document.body.appendChild(a);a.click();a.remove();
+    st.textContent='Listo: descarga iniciada ('+bytes.length.toLocaleString('es')+' bytes).';
+  }catch(e){ st.textContent='Error: '+e.message+' (abre esta p&aacute;gina con conexi&oacute;n a internet)'; }
+  btn.disabled=false;
+}
+</script></body></html>
